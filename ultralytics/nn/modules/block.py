@@ -393,7 +393,8 @@ class RepC3(nn.Module):
         self.m = nn.Sequential(*[RepConv(c_, c_) for _ in range(n)])
         self.cv3 = Conv(c_, c2, 1, 1) if c_ != c2 else nn.Identity()
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    """def forward(self, x: torch.Tensor) -> torch.Tensor:"""
+    def forward(self, x):
         """Forward pass of RepC3 module."""
         return self.cv3(self.m(self.cv1(x)) + self.cv2(x))
 
@@ -526,7 +527,6 @@ class BottleneckCSP(nn.Module):
         y2 = self.cv2(x)
         return self.cv4(self.act(self.bn(torch.cat((y1, y2), 1))))
 
-
 class ResNetBlock(nn.Module):
     """ResNet block with standard convolution layers."""
 
@@ -551,7 +551,6 @@ class ResNetBlock(nn.Module):
         """Forward pass through the ResNet block."""
         return F.relu(self.cv3(self.cv2(self.cv1(x))) + self.shortcut(x))
 
-
 class ResNetLayer(nn.Module):
     """ResNet layer with multiple ResNet blocks."""
 
@@ -569,7 +568,7 @@ class ResNetLayer(nn.Module):
         """
         super().__init__()
         self.is_first = is_first
-
+        # using 1 7x7 kernel instead 3 1x1 kernel, reduce model depth 
         if self.is_first:
             self.layer = nn.Sequential(
                 Conv(c1, c2, k=7, s=2, p=3, act=True), nn.MaxPool2d(kernel_size=3, stride=2, padding=1)
